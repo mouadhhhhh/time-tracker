@@ -54,7 +54,11 @@ jobs:
           "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/android-sdk" \
             "platform-tools" \
             "platforms;android-35" \
-            "build-tools;35.0.0"
+            "build-tools;35.0.0" \
+            "cmdline-tools;latest"
+          find "$HOME/android-sdk" -type f -name aidl
+          echo "$HOME/android-sdk/build-tools/35.0.0" >> $GITHUB_PATH
+
 
       - name: Install Buildozer
         run: |
