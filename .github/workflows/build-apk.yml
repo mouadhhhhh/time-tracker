@@ -82,7 +82,7 @@ jobs:
 
           sudo ln -sf "$AIDL_PATH" /usr/local/bin/aidl
 
-          aidl --version
+          "$AIDL_PATH" --help
 
       - name: Install Buildozer
         run: |
