@@ -66,6 +66,10 @@ jobs:
             "build-tools;35.0.0"
           mkdir -p "$HOME/.buildozer/android/platform"
           ln -sfn "$HOME/android-sdk" "$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
+
+ln -sfn "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
+"$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
           echo "Checking for AIDL..."
 
           AIDL_PATH=$(find "$HOME/android-sdk/build-tools" -type f -name aidl | sort -V | tail -n 1)
