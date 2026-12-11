@@ -28,12 +28,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk \
+            git zip unzip \
             python3-pip python3-venv \
             build-essential autoconf libtool \
             pkg-config zlib1g-dev libncurses5-dev \
@@ -42,23 +42,47 @@ jobs:
       - name: Install Android SDK
         run: |
           mkdir -p "$HOME/android-sdk/cmdline-tools"
+
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O sdk.zip
+
           unzip -q sdk.zip -d sdk-temp
+
           mkdir -p "$HOME/android-sdk/cmdline-tools/latest"
+
           mv sdk-temp/cmdline-tools/* "$HOME/android-sdk/cmdline-tools/latest/"
+
           echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
+
           echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
           echo "$HOME/android-sdk/platform-tools" >> $GITHUB_PATH
+
           yes | "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/android-sdk" --licenses || true
+
           "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/android-sdk" \
             "platform-tools" \
             "platforms;android-35" \
-            "build-tools;35.0.0" \
-            "cmdline-tools;latest"
-          find "$HOME/android-sdk" -type f -name aidl
-          echo "$HOME/android-sdk/build-tools/35.0.0" >> $GITHUB_PATH
+            "build-tools;34.0.0" \
+            "build-tools;35.0.0"
 
+          echo "Checking for AIDL..."
+
+          AIDL_PATH=$(find "$HOME/android-sdk/build-tools" -type f -name aidl | sort -V | tail -n 1)
+
+          if [ -z "$AIDL_PATH" ]; then
+            echo "ERROR: AIDL was not installed!"
+            exit 1
+          fi
+
+          chmod +x "$AIDL_PATH"
+
+          echo "Found AIDL at: $AIDL_PATH"
+
+          echo "$(dirname "$AIDL_PATH")" >> $GITHUB_PATH
+
+          sudo ln -sf "$AIDL_PATH" /usr/local/bin/aidl
+
+          aidl --version
 
       - name: Install Buildozer
         run: |
