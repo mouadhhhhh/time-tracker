@@ -88,6 +88,9 @@ ln -sfn "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
           sudo ln -sf "$AIDL_PATH" /usr/local/bin/aidl
 
           "$AIDL_PATH" --help
+                    mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
+          ln -sfn "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
+            "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
       - name: Verify Android SDK
         run: |
           ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools"
