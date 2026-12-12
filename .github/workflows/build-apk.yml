@@ -64,12 +64,16 @@ jobs:
             "platforms;android-35" \
             "build-tools;34.0.0" \
             "build-tools;35.0.0"
-          mkdir -p "$HOME/.buildozer/android/platform"
-          ln -sfn "$HOME/android-sdk" "$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
 
-ln -sfn "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
-"$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+          mkdir -p "$HOME/.buildozer/android/platform"
+
+          ln -sfn "$HOME/android-sdk" "$HOME/.buildozer/android/platform/android-sdk"
+
+          mkdir -p "$HOME/android-sdk/tools/bin"
+
+          ln -sfn "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
+            "$HOME/android-sdk/tools/bin/sdkmanager"
+
           echo "Checking for AIDL..."
 
           AIDL_PATH=$(find "$HOME/android-sdk/build-tools" -type f -name aidl | sort -V | tail -n 1)
@@ -88,13 +92,23 @@ ln -sfn "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
           sudo ln -sf "$AIDL_PATH" /usr/local/bin/aidl
 
           "$AIDL_PATH" --help
-                    mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
-          ln -sfn "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" \
-            "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+
+          echo "Android SDK installation completed."
+
       - name: Verify Android SDK
         run: |
+          echo "Checking SDK manager..."
+          "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" --version
+
+          echo "Checking Build Tools..."
           ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools"
+
+          echo "Checking AIDL..."
           find "$HOME/.buildozer/android/platform/android-sdk/build-tools" -name aidl
+
+          echo "Checking SDK manager path..."
+          ls -la "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+
       - name: Install Buildozer
         run: |
           python -m venv .venv
